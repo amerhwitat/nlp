@@ -1,0 +1,27 @@
+{
+  "name": "nlp-studio-cloudflare-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@11.5.3",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview:prepare": "node -e \"console.log('No preview preparation required')\"",
+    "preview": "wrangler dev --local --ip 0.0.0.0 --port 5173 --config wrangler.jsonc"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.8.0",
+    "vite": "^7.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20260722.1",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "wrangler": "4.115.0"
+  },
+  "description": "Cloudflare Worker + Vite React port of the NLP / Ancient Script Studio app"
+}
