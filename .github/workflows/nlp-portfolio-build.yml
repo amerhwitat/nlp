@@ -1,0 +1,152 @@
+name: NLP portfolio cross-language build
+
+on:
+  push:
+    branches: [main, "build/**"]
+    paths:
+      - ".github/workflows/nlp-portfolio-build.yml"
+      - "python/**"
+      - "cpp/**"
+      - "dotnet/**"
+      - "java/**"
+      - "kotlin/**"
+      - "node/**"
+      - "nodejs/**"
+      - "ThamudicEpiPlatform/**"
+      - "ThamudicScan/**"
+      - "apple/**"
+      - "nlp-studio/**"
+  pull_request:
+    paths:
+      - ".github/workflows/nlp-portfolio-build.yml"
+      - "python/**"
+      - "cpp/**"
+      - "dotnet/**"
+      - "java/**"
+      - "kotlin/**"
+      - "node/**"
+      - "nodejs/**"
+      - "ThamudicEpiPlatform/**"
+      - "ThamudicScan/**"
+      - "apple/**"
+      - "nlp-studio/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip pytest
+      - name: Compile Python applications and servers
+        run: python -m compileall -q python ThamudicScan/server ThamudicEpiPlatform/server
+      - name: Run Python research tests
+        run: PYTHONPATH=. python -m pytest -q python/tests
+
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake g++ libcurl4-openssl-dev
+      - name: Build and test Thamudic C++ core
+        run: |
+          cmake -S cpp/thamudic -B build/cpp-thamudic -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/cpp-thamudic --parallel 2
+          ctest --test-dir build/cpp-thamudic --output-on-failure
+      - name: Build Thamudic EpiPlatform OCR client
+        run: |
+          cmake -S ThamudicEpiPlatform/cpp -B build/epi-cpp -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/epi-cpp --parallel 2
+
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build .NET core and CLI for net6.0
+        run: |
+          dotnet build dotnet/src/Thamudic.Core/Thamudic.Core.csproj -c Release -f net6.0
+          dotnet build dotnet/src/Thamudic.Cli/Thamudic.Cli.csproj -c Release -f net6.0
+          dotnet test dotnet/tests/Thamudic.Core.Tests/Thamudic.Core.Tests.csproj -c Release
+
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: s4u/maven-settings-action@v3
+      - name: Build and test Java projects
+        run: |
+          mvn -B -f java/thamudic/pom.xml test package
+          mvn -B -f java/ai-disciplines/pom.xml test package
+          mvn -B -f ThamudicEpiPlatform/java/pom.xml test package
+
+  node-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test Node Thamudic package
+        working-directory: node/thamudic
+        run: |
+          npm install
+          npm test
+      - name: Build Thamudic EpiPlatform web UI
+        working-directory: ThamudicEpiPlatform/web
+        run: |
+          npm install
+          npm run build
+      - name: Build ThamudicScan web UI
+        working-directory: ThamudicScan/web_ui
+        run: |
+          npm install
+          npm test -- --run
+          npm run build
+      - name: Compile TypeScript OCR client
+        working-directory: ThamudicEpiPlatform/typescript
+        run: |
+          npm install
+          npm run build
+      - name: Validate JavaScript OCR client and artifact API
+        run: |
+          node --check ThamudicEpiPlatform/javascript/ocr_scan.mjs
+          node --check nodejs/artifacts/server.js
+          node --check nodejs/artifacts/web/app.js
+          cd nodejs/artifacts && npm install --ignore-scripts
+
+  kotlin-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.0"
+      - name: Build Android Kotlin application
+        run: gradle -p kotlin/mobile assembleDebug testDebugUnitTest
+
+  apple:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate --spec apple/project.yml
+      - run: xcodebuild -project apple/NLPApple.xcodeproj -scheme NLPApple -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
