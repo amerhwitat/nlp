@@ -59,6 +59,13 @@ jobs:
           cmake -S cpp/thamudic -B build/cpp-thamudic -DCMAKE_BUILD_TYPE=Release
           cmake --build build/cpp-thamudic --parallel 2
           ctest --test-dir build/cpp-thamudic --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nlp-thamudic-cpp-build
+          path: |
+            build/cpp-thamudic/
+            build/epi-cpp/
+          if-no-files-found: warn
       - name: Build Thamudic EpiPlatform OCR client
         run: |
           cmake -S ThamudicEpiPlatform/cpp -B build/epi-cpp -DCMAKE_BUILD_TYPE=Release
@@ -76,6 +83,13 @@ jobs:
           dotnet build dotnet/src/Thamudic.Core/Thamudic.Core.csproj -c Release -f net6.0
           dotnet build dotnet/src/Thamudic.Cli/Thamudic.Cli.csproj -c Release -f net6.0
           dotnet test dotnet/tests/Thamudic.Core.Tests/Thamudic.Core.Tests.csproj -c Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nlp-dotnet-net6
+          path: |
+            dotnet/src/Thamudic.Core/bin/Release/net6.0/
+            dotnet/src/Thamudic.Cli/bin/Release/net6.0/
+          if-no-files-found: warn
 
   java:
     runs-on: ubuntu-latest
@@ -91,6 +105,14 @@ jobs:
           mvn -B -f java/thamudic/pom.xml test package
           mvn -B -f java/ai-disciplines/pom.xml test package
           mvn -B -f ThamudicEpiPlatform/java/pom.xml test package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nlp-java-jars
+          path: |
+            java/thamudic/target/*.jar
+            java/ai-disciplines/target/*.jar
+            ThamudicEpiPlatform/java/target/*.jar
+          if-no-files-found: warn
 
   node-web:
     runs-on: ubuntu-latest
@@ -126,6 +148,14 @@ jobs:
           node --check nodejs/artifacts/server.js
           node --check nodejs/artifacts/web/app.js
           cd nodejs/artifacts && npm install --ignore-scripts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nlp-web-node-builds
+          path: |
+            ThamudicEpiPlatform/web/dist/
+            ThamudicScan/web_ui/dist/
+            ThamudicEpiPlatform/typescript/dist/
+          if-no-files-found: warn
 
   kotlin-android:
     runs-on: ubuntu-latest
@@ -141,6 +171,11 @@ jobs:
           gradle-version: "9.3.0"
       - name: Build Android Kotlin application
         run: gradle -p kotlin/mobile assembleDebug testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nlp-kotlin-android-apk
+          path: kotlin/mobile/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
 
   apple:
     runs-on: macos-latest
@@ -148,4 +183,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: xcodegen generate --spec apple/project.yml
-      - run: xcodebuild -project apple/NLPApple.xcodeproj -scheme NLPApple -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -project apple/NLPApple.xcodeproj -scheme NLPApple -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/apple-derived CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nlp-apple-ios-simulator-app
+          path: build/apple-derived/Build/Products/Debug-iphonesimulator/NLPApple.app
+          if-no-files-found: warn
