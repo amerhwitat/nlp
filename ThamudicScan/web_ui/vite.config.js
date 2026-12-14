@@ -7,6 +7,11 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5173,
   },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: './src/testSetup.js',
+  },
   build: {
     target: 'es2020',
   },
