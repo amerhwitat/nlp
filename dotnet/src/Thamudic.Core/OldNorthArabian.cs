@@ -10,7 +10,7 @@ public static class OldNorthArabian
     public const int Last = 0x10A9F;
     public static readonly string[] VariantForms = { "Dadanitic", "Safaitic", "Hismaic", "Taymanitic", "Minaic", "Thamudic B" };
     public static readonly IReadOnlyList<OldNorthArabianCharacter> Alphabet = Enumerable.Range(First, Last - First + 1)
-        .Select(cp => new OldNorthArabianCharacter(cp, char.ConvertFromUtf32(cp), UnicodeName(cp), Transliteration(cp), Utf8Hex(cp)))
+        .Select(cp => new OldNorthArabianCharacter(cp, char.ConvertFromUtf32(cp), UnicodeName(cp), Transliterate(cp), Utf8Hex(cp)))
         .ToArray();
 
     public static bool IsOldNorthArabian(int codePoint) => codePoint >= First && codePoint <= Last;

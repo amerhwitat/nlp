@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r ThamudicScan/server/requirements.txt
-      - run: pytest ThamudicScan/server/tests -v
+      - run: PYTHONPATH=. python -m pytest ThamudicScan/server/tests -v
 
   frontend:
     runs-on: ubuntu-latest
