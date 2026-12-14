@@ -47,8 +47,7 @@ jobs:
       - name: Compile Python applications and servers
         run: python -m compileall -q python ThamudicScan/server ThamudicEpiPlatform/server
       - name: Run Python research tests
-        working-directory: python
-        run: PYTHONPATH=. python -m pytest -q tests
+        run: PYTHONPATH=.:python python -m pytest -q python/tests
 
   cpp:
     runs-on: ubuntu-latest
