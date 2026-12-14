@@ -86,7 +86,6 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - uses: s4u/maven-settings-action@v3
       - name: Build and test Java projects
         run: |
           mvn -B -f java/thamudic/pom.xml test package
