@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "project": "nlp",
+  "edition": "ancient-language-research-toolkit",
+  "status": "scaffold-only",
+  "artifacts": [
+    {
+      "name": "python-toolkit",
+      "formats": [
+        "wheel",
+        "sdist"
+      ],
+      "gate": "unit tests, OCR fixture corpus and reproducible dependency set"
+    },
+    {
+      "name": "desktop-and-web",
+      "formats": [
+        "zip",
+        "static-web"
+      ],
+      "gate": "upload, process, provenance and export tests"
+    },
+    {
+      "name": "native-components",
+      "formats": [
+        "shared-library",
+        "headers"
+      ],
+      "gate": "C++ and .NET interop tests"
+    }
+  ],
+  "features": [
+    [
+      "media-ingestion",
+      "image/PDF input and preprocessing",
+      "fixture-based PDF/image tests"
+    ],
+    [
+      "ocr-and-script-detection",
+      "CV/OCR and script family classification",
+      "confidence and unknown-script handling"
+    ],
+    [
+      "transliteration",
+      "Unicode-aware transliteration and normalization",
+      "round-trip and combining-mark tests"
+    ],
+    [
+      "corpus-validation",
+      "lexicon, corpus and symbolic checks",
+      "source citations and uncertainty tracking"
+    ],
+    [
+      "translation",
+      "provider-neutral model stage",
+      "model output is hypothesis, not scholarly proof"
+    ],
+    [
+      "ai-disciplines",
+      "ML/DL/RL/symbolic/CV/NLP registry",
+      "lazy optional providers and explicit missing-dependency errors"
+    ],
+    [
+      "audit-and-provenance",
+      "translation history, source, model and prompt metadata",
+      "export machine-readable provenance"
+    ],
+    [
+      "pdf-and-voice",
+      "PDF reports, TTS/STT capability layer",
+      "fonts, RTL, UTF-8 and accessibility tests"
+    ]
+  ],
+  "acceptance": [
+    "Deterministic fixtures for each pipeline stage",
+    "OCR confidence and provenance retained end-to-end",
+    "Arabic/ancient Unicode normalization tests",
+    "Optional providers never silently substitute"
+  ],
+  "security": [
+    "Uploaded documents treated as untrusted input",
+    "No external model upload without explicit user configuration"
+  ]
+}
